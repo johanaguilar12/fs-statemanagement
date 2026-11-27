@@ -1,8 +1,11 @@
+import { useContext } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getAnecdotes, createAnecdote, updateAnecdote } from '../requests'
+import NotificationContext from '../NotificationContext'
 
 export const useAnecdotes = () => {
   const queryClient = useQueryClient()
+  const { showNotification } = useContext(NotificationContext)
 
   const result = useQuery({
     queryKey: ['anecdotes'],
@@ -16,6 +19,7 @@ export const useAnecdotes = () => {
     onSuccess: (newAnecdote) => {
       const anecdotes = queryClient.getQueryData(['anecdotes'])
       queryClient.setQueryData(['anecdotes'], anecdotes.concat(newAnecdote))
+      showNotification(`anecdote '${newAnecdote.content}' created`)
     },
   })
 
@@ -27,6 +31,7 @@ export const useAnecdotes = () => {
         ['anecdotes'],
         anecdotes.map((a) => (a.id === updatedAnecdote.id ? updatedAnecdote : a))
       )
+      showNotification(`anecdote '${updatedAnecdote.content}' voted`)
     },
   })
 

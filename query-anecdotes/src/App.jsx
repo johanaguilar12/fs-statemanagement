@@ -1,8 +1,10 @@
+import { useState, useRef } from 'react'
 import AnecdoteForm from './components/AnecdoteForm'
 import Notification from './components/Notification'
+import NotificationContext from './NotificationContext'
 import { useAnecdotes } from './hooks/useAnecdotes'
 
-const App = () => {
+const AnecdoteContent = () => {
   const { anecdotes, isPending, isError, voteAnecdote } = useAnecdotes()
 
   if (isPending) {
@@ -30,6 +32,28 @@ const App = () => {
         </div>
       ))}
     </div>
+  )
+}
+
+const App = () => {
+  const [notification, setNotification] = useState('')
+  const timeoutRef = useRef(null)
+
+  const showNotification = (message) => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current)
+    }
+    setNotification(message)
+    timeoutRef.current = setTimeout(() => {
+      setNotification('')
+      timeoutRef.current = null
+    }, 5000)
+  }
+
+  return (
+    <NotificationContext.Provider value={{ notification, showNotification }}>
+      <AnecdoteContent />
+    </NotificationContext.Provider>
   )
 }
 
