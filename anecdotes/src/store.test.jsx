@@ -61,4 +61,22 @@ describe('anecdote store and components', () => {
       text.indexOf('Least voted anecdote')
     )
   })
+
+  it('provides a properly filtered list of anecdotes to AnecdoteList', async () => {
+    anecdoteService.getAll.mockResolvedValue(mockAnecdotes)
+
+    const { result: actions } = renderHook(() => useAnecdoteActions())
+    await act(async () => {
+      await actions.current.initialize()
+      actions.current.setFilter('Middle')
+    })
+
+    const { result: anecdotes } = renderHook(() => useAnecdotes())
+    expect(anecdotes.current).toEqual([mockAnecdotes[2]])
+
+    const view = render(<AnecdoteList />)
+    expect(view.container.textContent).toContain('Middle voted anecdote')
+    expect(view.container.textContent).not.toContain('Most voted anecdote')
+    expect(view.container.textContent).not.toContain('Least voted anecdote')
+  })
 })
