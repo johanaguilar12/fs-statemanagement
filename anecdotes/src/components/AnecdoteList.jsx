@@ -1,8 +1,15 @@
 import { useAnecdotes, useAnecdoteActions } from '../store'
+import { useNotificationActions } from '../notificationStore'
 
 const AnecdoteList = () => {
   const anecdotes = useAnecdotes()
   const { vote } = useAnecdoteActions()
+  const { notify } = useNotificationActions()
+
+  const handleVote = async (anecdote) => {
+    await vote(anecdote.id)
+    notify(`you voted '${anecdote.content}'`, 5)
+  }
 
   return (
     <div>
@@ -11,7 +18,7 @@ const AnecdoteList = () => {
           <div>{anecdote.content}</div>
           <div>
             has {anecdote.votes}
-            <button onClick={() => vote(anecdote.id)}>vote</button>
+            <button onClick={() => handleVote(anecdote)}>vote</button>
           </div>
         </div>
       ))}
