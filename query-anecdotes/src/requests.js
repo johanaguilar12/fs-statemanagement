@@ -10,7 +10,7 @@ export const getAnecdotes = async () => {
   return await response.json()
 }
 
-export const createAnecdotes = async (newAnecdote) => {
+export const createAnecdote = async (newAnecdote) => {
   const options = {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -25,4 +25,20 @@ export const createAnecdotes = async (newAnecdote) => {
   }
 
   return data
+}
+
+export const updateAnecdote = async (updatedAnecdote) => {
+  const options = {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(updatedAnecdote),
+  }
+
+  const response = await fetch(`${baseUrl}/${updatedAnecdote.id}`, options)
+
+  if (!response.ok) {
+    throw new Error('Failed to update anecdote')
+  }
+
+  return await response.json()
 }
