@@ -79,4 +79,21 @@ describe('anecdote store and components', () => {
     expect(view.container.textContent).not.toContain('Most voted anecdote')
     expect(view.container.textContent).not.toContain('Least voted anecdote')
   })
+
+  it('increases the number of votes for an anecdote when voting', async () => {
+    anecdoteService.getAll.mockResolvedValue(mockAnecdotes)
+    anecdoteService.update.mockImplementation(async (_id, updated) => updated)
+
+    const { result: actions } = renderHook(() => useAnecdoteActions())
+    await act(async () => {
+      await actions.current.initialize()
+    })
+
+    await act(async () => {
+      await actions.current.vote('1')
+    })
+
+    const updated = useAnecdoteStore.getState().anecdotes.find((a) => a.id === '1')
+    expect(updated.votes).toBe(2)
+  })
 })
