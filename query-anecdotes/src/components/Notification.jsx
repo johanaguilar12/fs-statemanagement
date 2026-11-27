@@ -1,8 +1,7 @@
-import { useContext } from 'react'
-import NotificationContext from '../NotificationContext'
+import { useNotificationValue } from '../hooks/useNotify'
 
 const Notification = () => {
-  const { notification } = useContext(NotificationContext)
+  const notification = useNotificationValue()
 
   const style = {
     border: 'solid',
