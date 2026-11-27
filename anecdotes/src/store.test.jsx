@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { renderHook, act } from '@testing-library/react'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { render, renderHook, act, cleanup } from '@testing-library/react'
 
 vi.mock('./services/anecdotes', () => ({
   default: {
@@ -11,7 +11,8 @@ vi.mock('./services/anecdotes', () => ({
 }))
 
 import anecdoteService from './services/anecdotes'
-import useAnecdoteStore, { useAnecdoteActions } from './store'
+import useAnecdoteStore, { useAnecdotes, useAnecdoteActions } from './store'
+import AnecdoteList from './components/AnecdoteList'
 
 const mockAnecdotes = [
   { id: '1', content: 'Least voted anecdote', votes: 1 },
@@ -24,6 +25,10 @@ beforeEach(() => {
   vi.clearAllMocks()
 })
 
+afterEach(() => {
+  cleanup()
+})
+
 describe('anecdote store and components', () => {
   it('initializes state with anecdotes returned by the backend', async () => {
     anecdoteService.getAll.mockResolvedValue(mockAnecdotes)
@@ -34,5 +39,26 @@ describe('anecdote store and components', () => {
     })
 
     expect(useAnecdoteStore.getState().anecdotes).toEqual(mockAnecdotes)
+  })
+
+  it('provides anecdotes sorted descending by votes to AnecdoteList', async () => {
+    anecdoteService.getAll.mockResolvedValue(mockAnecdotes)
+
+    const { result: actions } = renderHook(() => useAnecdoteActions())
+    await act(async () => {
+      await actions.current.initialize()
+    })
+
+    const { result: anecdotes } = renderHook(() => useAnecdotes())
+    expect(anecdotes.current.map((a) => a.votes)).toEqual([7, 3, 1])
+
+    const view = render(<AnecdoteList />)
+    const text = view.container.textContent
+    expect(text.indexOf('Most voted anecdote')).toBeLessThan(
+      text.indexOf('Middle voted anecdote')
+    )
+    expect(text.indexOf('Middle voted anecdote')).toBeLessThan(
+      text.indexOf('Least voted anecdote')
+    )
   })
 })
